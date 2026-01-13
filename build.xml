@@ -1,0 +1,82 @@
+<project name="ScholarshipAutomationFramework" default="test" basedir=".">
+    
+    <!-- Properties -->
+    <property name="src.dir" value="src/main/java"/>
+    <property name="test.dir" value="src/test/java"/>
+    <property name="build.dir" value="build"/>
+    <property name="classes.dir" value="${build.dir}/classes"/>
+    <property name="test.classes.dir" value="${build.dir}/test-classes"/>
+    <property name="lib.dir" value="lib"/>
+    <property name="report.dir" value="test-reports"/>
+    <property name="screenshot.dir" value="screenshots"/>
+    
+    <!-- Classpath -->
+    <path id="classpath">
+        <fileset dir="${lib.dir}">
+            <include name="**/*.jar"/>
+        </fileset>
+        <pathelement location="${classes.dir}"/>
+        <pathelement location="${test.classes.dir}"/>
+    </path>
+    
+    <!-- Clean -->
+    <target name="clean">
+        <delete dir="${build.dir}"/>
+        <delete dir="${report.dir}"/>
+        <mkdir dir="${build.dir}"/>
+        <mkdir dir="${classes.dir}"/>
+        <mkdir dir="${test.classes.dir}"/>
+        <mkdir dir="${report.dir}"/>
+        <mkdir dir="${screenshot.dir}"/>
+    </target>
+    
+    <!-- Compile Source -->
+    <target name="compile" depends="clean">
+        <javac srcdir="${src.dir}" 
+               destdir="${classes.dir}" 
+               classpathref="classpath"
+               includeantruntime="false"
+               encoding="UTF-8"/>
+    </target>
+    
+    <!-- Compile Tests -->
+    <target name="compile-tests" depends="compile">
+        <javac srcdir="${test.dir}" 
+               destdir="${test.classes.dir}" 
+               classpathref="classpath"
+               includeantruntime="false"
+               encoding="UTF-8"/>
+    </target>
+    
+    <!-- Run Tests -->
+    <target name="test" depends="compile-tests">
+        <junit printsummary="yes" haltonfailure="no" fork="yes">
+            <classpath refid="classpath"/>
+            <formatter type="xml"/>
+            <batchtest todir="${report.dir}">
+                <fileset dir="${test.classes.dir}">
+                    <include name="**/*Test.class"/>
+                </fileset>
+            </batchtest>
+        </junit>
+    </target>
+    
+    <!-- Run Smoke Tests -->
+    <target name="smoke-test" depends="compile-tests">
+        <junit printsummary="yes" haltonfailure="no" fork="yes">
+            <classpath refid="classpath"/>
+            <formatter type="xml"/>
+            <test name="com.scholarship.tests.suites.SmokeTestSuite"/>
+        </junit>
+    </target>
+    
+    <!-- Run Regression Tests -->
+    <target name="regression-test" depends="compile-tests">
+        <junit printsummary="yes" haltonfailure="no" fork="yes">
+            <classpath refid="classpath"/>
+            <formatter type="xml"/>
+            <test name="com.scholarship.tests.suites.RegressionTestSuite"/>
+        </junit>
+    </target>
+    
+</project>
